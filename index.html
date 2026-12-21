@@ -1,0 +1,1439 @@
+```html
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashx</title>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            studio: {
+              bg: '#0d1117',
+              panel: '#161b22',
+              card: '#1c2128',
+              border: '#30363d',
+              hover: '#21262d',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Highlight.js for Syntax Highlighting -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+
+  <!-- Marked.js for Markdown Rendering -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.1/marked.min.js"></script>
+
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      background-color: #0d1117;
+      color: #e6edf3;
+      font-family: 'Inter', sans-serif;
+      overflow: hidden;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #30363d; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #484f58; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Markdown Typography */
+    .markdown-body {
+      font-size: 0.9rem;
+      line-height: 1.65;
+      color: #d1d7e0;
+      word-break: break-word;
+    }
+    .markdown-body h1, .markdown-body h2, .markdown-body h3 {
+      color: #ffffff;
+      font-weight: 600;
+      margin-top: 1rem;
+      margin-bottom: 0.5rem;
+    }
+    .markdown-body h1 { font-size: 1.25rem; }
+    .markdown-body h2 { font-size: 1.1rem; }
+    .markdown-body h3 { font-size: 1rem; }
+    .markdown-body p { margin-bottom: 0.65rem; }
+    .markdown-body p:last-child { margin-bottom: 0; }
+    .markdown-body ul, .markdown-body ol {
+      margin-left: 1.25rem;
+      margin-bottom: 0.65rem;
+      list-style-type: disc;
+    }
+    .markdown-body ol { list-style-type: decimal; }
+    .markdown-body li { margin-bottom: 0.25rem; }
+    .markdown-body strong { color: #f0f6fc; font-weight: 600; }
+    .markdown-body a { color: #818cf8; text-decoration: underline; }
+    .markdown-body code:not(pre code) {
+      background: rgba(110, 118, 129, 0.28);
+      color: #a5b4fc;
+      padding: 0.15rem 0.35rem;
+      border-radius: 0.35rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82em;
+    }
+    .markdown-body blockquote {
+      border-left: 3px solid #6366f1;
+      padding-left: 0.75rem;
+      color: #9ca3af;
+      margin: 0.5rem 0;
+    }
+    .markdown-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 0.75rem 0;
+      font-size: 0.85rem;
+    }
+    .markdown-body th, .markdown-body td {
+      border: 1px solid #30363d;
+      padding: 0.45rem 0.6rem;
+      text-align: left;
+    }
+    .markdown-body th { background: #1c2128; color: #fff; }
+
+    /* Code Block Wrapper */
+    .code-block-wrapper {
+      margin: 0.75rem 0;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      border: 1px solid #30363d;
+      background: #0d1117;
+    }
+    .code-block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.75rem;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+      font-size: 0.75rem;
+      color: #8b949e;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .code-block-wrapper pre {
+      margin: 0;
+      padding: 0.85rem;
+      overflow-x: auto;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      background: #0d1117 !important;
+    }
+
+    /* Glow accents */
+    .glow-indigo { box-shadow: 0 0 20px rgba(99, 102, 241, 0.2); }
+    .glow-emerald { box-shadow: 0 0 18px rgba(16, 185, 129, 0.25); }
+
+    /* Typing indicator */
+    .dot-pulse span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background-color: #818cf8;
+      margin: 0 2px;
+      animation: pulseBounce 1.2s infinite ease-in-out;
+    }
+    .dot-pulse span:nth-child(2) { animation-delay: 0.15s; }
+    .dot-pulse span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes pulseBounce {
+      0%, 80%, 100% { transform: scale(0.65); opacity: 0.4; }
+      40% { transform: scale(1.1); opacity: 1; }
+    }
+  </style>
+</head>
+<body class="h-screen w-screen flex flex-col bg-studio-bg text-slate-100 select-none md:select-auto">
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- TOP HEADER BAR -->
+  <header class="h-14 shrink-0 border-b border-studio-border bg-studio-panel/95 backdrop-blur px-3 sm:px-5 flex items-center justify-between gap-2 z-30">
+    <!-- Brand -->
+    <div class="flex items-center gap-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-emerald-400 flex items-center justify-center shadow-lg glow-indigo">
+        <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+        </svg>
+      </div>
+      <div class="flex items-center gap-2 leading-tight">
+        <h1 class="text-base sm:text-lg font-extrabold tracking-tight text-white">Flashx</h1>
+        <span class="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">AI Studio</span>
+      </div>
+    </div>
+
+    <!-- Desktop Mode Selector Pills -->
+    <div class="hidden xl:flex items-center gap-1.5 bg-studio-bg p-1 rounded-xl border border-studio-border">
+      <button data-mode="all" onclick="setMode('all')" class="mode-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition"></button>
+      <button data-mode="code" onclick="setMode('code')" class="mode-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition"></button>
+      <button data-mode="app" onclick="setMode('app')" class="mode-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition"></button>
+      <button data-mode="website" onclick="setMode('website')" class="mode-pill shrink-0 px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 border transition"></button>
+    </div>
+
+    <!-- Mobile View Toggles -->
+    <div class="flex lg:hidden items-center bg-studio-bg p-1 rounded-xl border border-studio-border text-xs font-medium">
+      <button id="mobTabChat" onclick="switchMobileTab('chat')" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition">Chat</button>
+      <button id="mobTabCode" onclick="switchMobileTab('code')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Code</button>
+      <button id="mobTabPreview" onclick="switchMobileTab('preview')" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Preview</button>
+    </div>
+
+    <!-- Right Header Controls: API Key + Clear Chat -->
+    <div class="flex items-center gap-2 shrink-0">
+      <button onclick="openApiKeyModal()" title="Configure Gemini API Key &amp; Model" class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+        <span id="apiKeyStatusDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+        <span>🔑</span>
+        <span class="hidden sm:inline">API Key</span>
+      </button>
+      <button onclick="clearChat()" title="Clear Chat History" class="p-2 sm:px-3 sm:py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-300 hover:text-rose-400 text-xs font-medium flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        <span class="hidden sm:inline">Clear Chat</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- MAIN SPLIT-SCREEN WORKSPACE -->
+  <main class="flex-1 flex overflow-hidden relative">
+
+    <!-- LEFT PANEL: AI CHAT (~42% width on desktop) -->
+    <section id="leftPanel" class="w-full lg:w-[42%] flex flex-col border-r border-studio-border bg-studio-bg h-full">
+
+      <!-- Mode Selector Bar (for mobile, tablet, and lg screens) -->
+      <div class="xl:hidden shrink-0 px-3 sm:px-4 py-2.5 border-b border-studio-border bg-studio-panel/60 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <button data-mode-sm="all" onclick="setMode('all')" class="mode-pill-sm shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition">All Work</button>
+        <button data-mode-sm="code" onclick="setMode('code')" class="mode-pill-sm shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition">Code</button>
+        <button data-mode-sm="app" onclick="setMode('app')" class="mode-pill-sm shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition">App Builder</button>
+        <button data-mode-sm="website" onclick="setMode('website')" class="mode-pill-sm shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition">Website Builder</button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div id="chatMessages" class="flex-1 overflow-y-auto p-3 sm:p-4 space-y-4 select-text"></div>
+
+      <!-- Starter Chips + Image Preview + Input Bar -->
+      <div class="shrink-0 p-3 sm:p-4 border-t border-studio-border bg-studio-panel/80 backdrop-blur">
+        <!-- Dynamic Starter Prompt Chips -->
+        <div id="starterChips" class="flex items-center gap-1.5 overflow-x-auto pb-2.5 no-scrollbar"></div>
+
+        <!-- Photo Preview Strip -->
+        <div id="imagePreviewBar" class="hidden items-center gap-2.5 px-3 py-2 mb-2 rounded-xl bg-studio-bg border border-indigo-500/35 w-fit max-w-full shadow-sm">
+          <img id="imagePreviewThumb" src="" alt="Attached photo preview" class="w-11 h-11 rounded-lg object-cover border border-studio-border shrink-0" />
+          <div class="min-w-0">
+            <p id="imagePreviewName" class="text-xs font-medium text-slate-200 max-w-[180px] sm:max-w-[240px] truncate"></p>
+            <p class="text-[10px] text-emerald-400">Ready to send</p>
+          </div>
+          <button type="button" onclick="clearSelectedImage()" class="ml-1 w-6 h-6 rounded-lg bg-studio-panel hover:bg-rose-500/20 text-slate-400 hover:text-rose-400 flex items-center justify-center text-sm font-bold transition shrink-0" title="Remove photo">&times;</button>
+        </div>
+
+        <!-- Prompt Input Bar -->
+        <div class="relative flex items-end gap-2 bg-studio-bg border border-studio-border focus-within:border-indigo-500/80 rounded-2xl p-2 transition shadow-inner">
+          <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoSelected(event)" />
+          <button
+            type="button"
+            onclick="document.getElementById('photoInput').click()"
+            class="shrink-0 h-9 px-2.5 rounded-xl bg-studio-panel hover:bg-studio-hover border border-studio-border text-slate-200 hover:text-white text-xs font-medium flex items-center gap-1 transition"
+            title="Attach a photo or screenshot"
+          >
+            <span>📷</span>
+            <span class="hidden sm:inline">Photo</span>
+          </button>
+
+          <textarea
+            id="promptInput"
+            rows="1"
+            placeholder="Ask Flashx, paste a screenshot (Ctrl+V), or build a site/app..."
+            class="w-full max-h-36 bg-transparent text-sm text-white placeholder-slate-500 resize-none focus:outline-none px-1.5 py-1.5 leading-relaxed"
+          ></textarea>
+
+          <button
+            id="sendBtn"
+            onclick="handleSend()"
+            class="shrink-0 h-9 w-9 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white flex items-center justify-center transition shadow-md glow-indigo"
+            title="Send (Enter)"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="flex items-center justify-between mt-1.5 px-1 text-[10px] text-slate-500">
+          <span id="modeHint">Mode: Website Builder</span>
+          <span id="activeModelHint" class="hidden sm:inline">Model: gemini-3.8-flash</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT PANEL: LIVE PREVIEW & CODE WORKSPACE (~58% width on desktop) -->
+    <section id="rightPanel" class="hidden lg:flex lg:w-[58%] flex-1 flex-col bg-[#0a0d12] h-full overflow-hidden">
+
+      <!-- Workspace Toolbar -->
+      <div class="shrink-0 px-3 sm:px-4 py-2 border-b border-studio-border bg-studio-panel flex flex-wrap items-center justify-between gap-2">
+        <!-- Left Group: View Tabs + Templates Dropdown -->
+        <div class="flex items-center gap-2 flex-wrap">
+          <div class="flex items-center bg-studio-bg p-1 rounded-xl border border-studio-border text-xs font-medium">
+            <button id="tabPreview" onclick="switchWorkspaceTab('preview')" class="px-3 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 transition">
+              Live Preview
+            </button>
+            <button id="tabCode" onclick="switchWorkspaceTab('code')" class="px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent flex items-center gap-1.5 transition">
+              Code View
+            </button>
+          </div>
+
+          <div class="relative">
+            <select id="templateSelect" onchange="handleTemplateSelect(this.value)" class="appearance-none bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/35 text-amber-300 text-xs font-medium rounded-xl pl-2.5 pr-7 py-1.5 focus:outline-none cursor-pointer transition">
+              <option value="" class="bg-studio-panel text-slate-300">Page Templates...</option>
+              <option value="saas" class="bg-studio-panel text-white">SaaS Landing Page</option>
+              <option value="portfolio" class="bg-studio-panel text-white">Freelancer Portfolio</option>
+              <option value="cafe" class="bg-studio-panel text-white">Cafe Site</option>
+            </select>
+            <svg class="w-3.5 h-3.5 text-amber-300 pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </div>
+        </div>
+
+        <!-- Right Group: Edit Toggle, Viewport Switcher, Actions -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="toggleEditBtn" onclick="togglePreviewEdit()" title="Click any text in the preview to edit directly" class="px-2.5 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-200 text-xs font-medium flex items-center gap-1.5 transition">
+            <span>✏️</span>
+            <span id="toggleEditLabel">Edit Text: OFF</span>
+          </button>
+
+          <!-- Viewport Switcher -->
+          <div class="hidden sm:flex items-center bg-studio-bg p-0.5 rounded-xl border border-studio-border" title="Preview Viewport">
+            <button data-vp="desktop" onclick="setViewport('desktop')" title="Desktop (100%)" class="vp-btn p-1.5 rounded-lg bg-studio-panel text-white border border-studio-border transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </button>
+            <button data-vp="tablet" onclick="setViewport('tablet')" title="Tablet (768px)" class="vp-btn p-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </button>
+            <button data-vp="mobile" onclick="setViewport('mobile')" title="Mobile (375px)" class="vp-btn p-1.5 rounded-lg text-slate-400 hover:text-white border border-transparent transition">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M9 21h6a2 2 0 002-2V5a2 2 0 00-2-2H9a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+            </button>
+          </div>
+
+          <button onclick="runPreview()" title="Run / Refresh Preview" class="px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium flex items-center gap-1 transition shadow-sm">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden md:inline">Run</span>
+          </button>
+          <button onclick="copyWorkspaceCode()" title="Copy Code" class="px-2.5 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-300 hover:text-white text-xs font-medium transition">
+            <span class="hidden md:inline">Copy Code</span>
+            <span class="md:hidden">Copy</span>
+          </button>
+          <button onclick="downloadAppHtml()" title="Download HTML" class="px-2.5 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-300 hover:text-white text-xs font-medium flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+            <span id="downloadLabel" class="hidden sm:inline">website.html</span>
+          </button>
+          <button onclick="openFullscreenPreview()" title="Fullscreen Preview" class="px-2.5 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-300 hover:text-white text-xs font-medium transition">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Click-to-Edit Active Banner -->
+      <div id="editModeBanner" class="hidden shrink-0 px-4 py-2 bg-emerald-500/10 border-b border-emerald-500/30 flex items-center justify-between gap-2 text-xs text-emerald-300">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+          <span><strong>Click-to-Edit Active:</strong> Click any text in the preview to edit directly — edits sync to Code View automatically.</span>
+        </div>
+        <button onclick="togglePreviewEdit()" class="shrink-0 px-2 py-0.5 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 font-medium transition">Done</button>
+      </div>
+
+      <!-- Workspace Body -->
+      <div class="flex-1 relative overflow-hidden">
+        <!-- Sandboxed Live Preview -->
+        <div id="previewStage" class="w-full h-full flex items-start justify-center overflow-auto bg-[#070a0f] transition-all duration-300">
+          <iframe
+            id="previewIframe"
+            class="w-full h-full bg-white border-0 transition-all duration-300"
+            sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"
+            title="Flashx Live Preview"
+          ></iframe>
+        </div>
+
+        <!-- Editable Code View -->
+        <div id="codeViewContainer" class="hidden w-full h-full flex flex-col bg-[#0d1117]">
+          <div class="px-4 py-1.5 bg-studio-panel/60 border-b border-studio-border flex items-center justify-between text-[11px] font-mono text-slate-400">
+            <span id="codeFileName">website.html (Editable)</span>
+            <span id="codeStats">0 lines · 0 chars</span>
+          </div>
+          <textarea
+            id="codeEditor"
+            spellcheck="false"
+            placeholder="<!-- HTML/CSS/JS code appears here. Edit directly and click Run! -->"
+            class="flex-1 w-full h-full bg-[#0d1117] text-slate-200 font-mono text-xs sm:text-sm leading-relaxed p-4 focus:outline-none resize-none select-text"
+          ></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- API KEY & MODEL SETTINGS MODAL -->
+  <div id="apiKeyModal" onclick="closeApiKeyModal()" class="hidden fixed inset-0 z-[70] bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div onclick="event.stopPropagation()" class="w-full max-w-md rounded-2xl bg-studio-panel border border-studio-border shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-studio-border flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="text-base">🔑</span>
+          <h2 class="text-sm font-semibold text-white">Gemini API Settings</h2>
+        </div>
+        <button onclick="closeApiKeyModal()" class="text-slate-400 hover:text-white text-lg leading-none px-1">&times;</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <p class="text-xs text-slate-400 leading-relaxed">
+          Your API key is stored <strong class="text-slate-200">only in your browser's localStorage</strong> (<code class="text-indigo-300">flashx_gemini_api_key</code>) so Flashx is safe to host publicly on GitHub Pages. Get a free key at
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="text-indigo-400 hover:text-indigo-300 underline">aistudio.google.com/apikey</a>.
+        </p>
+
+        <div>
+          <label for="apiKeyInput" class="block text-xs font-medium text-slate-300 mb-1.5">Google Gemini API Key</label>
+          <input
+            id="apiKeyInput"
+            type="password"
+            placeholder="AIzaSy..."
+            autocomplete="off"
+            class="w-full px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-sm text-white placeholder-slate-500 focus:outline-none"
+          />
+        </div>
+
+        <div>
+          <label for="modelSelect" class="block text-xs font-medium text-slate-300 mb-1.5">Gemini Model</label>
+          <select
+            id="modelSelect"
+            class="w-full px-3 py-2.5 rounded-xl bg-studio-bg border border-studio-border focus:border-indigo-500 text-sm text-white focus:outline-none"
+          >
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Recommended)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fastest / Lite)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite</option>
+          </select>
+        </div>
+
+        <div class="flex items-center justify-between gap-2 pt-2">
+          <button onclick="clearApiKey()" class="px-3.5 py-2 rounded-xl bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/30 text-xs font-medium text-rose-300 transition">
+            Clear Key
+          </button>
+          <div class="flex items-center gap-2">
+            <button onclick="closeApiKeyModal()" class="px-3.5 py-2 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-xs font-medium text-slate-300 transition">
+              Cancel
+            </button>
+            <button onclick="saveApiKeySettings()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition shadow-md glow-indigo">
+              Save Settings
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FULLSCREEN PREVIEW MODAL -->
+  <div id="fullscreenModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex flex-col">
+    <div class="h-12 shrink-0 px-4 bg-studio-panel border-b border-studio-border flex items-center justify-between">
+      <div class="flex items-center gap-2 text-sm font-medium text-white">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+        <span id="fullscreenTitle">Flashx Fullscreen Preview — website.html</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="downloadAppHtml()" class="px-3 py-1 rounded-lg bg-studio-bg hover:bg-studio-hover border border-studio-border text-xs text-slate-200 transition">Download</button>
+        <button onclick="closeFullscreenPreview()" class="px-3 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/35 border border-rose-500/30 text-xs text-rose-300 font-medium transition">Close</button>
+      </div>
+    </div>
+    <iframe id="fullscreenIframe" class="flex-1 w-full bg-white border-0" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads"></iframe>
+  </div>
+
+  <!-- IMAGE LIGHTBOX MODAL -->
+  <div id="imageLightboxModal" onclick="closeImageLightbox()" class="hidden fixed inset-0 z-[60] bg-black/90 backdrop-blur-sm flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeImageLightbox()" class="absolute -top-10 right-0 px-3 py-1 rounded-lg bg-studio-panel hover:bg-rose-600/30 border border-studio-border text-xs text-slate-200 hover:text-rose-300 font-medium transition">Close &times;</button>
+      <img id="lightboxImage" src="" alt="Enlarged photo" class="max-w-full max-h-[85vh] rounded-2xl border border-studio-border shadow-2xl object-contain" />
+    </div>
+  </div>
+
+  <!-- APPLICATION SCRIPT -->
+  <script>
+    // ============================================================
+    // 1. STORAGE KEYS & STATE
+    // ============================================================
+    const STORAGE_KEY_API = 'flashx_gemini_api_key';
+    const STORAGE_KEY_MODEL = 'flashx_gemini_model';
+    const STORAGE_KEY_HISTORY = 'flashx_chat_history';
+
+    let currentMode = 'website'; // 'all' | 'code' | 'app' | 'website'
+    let workspaceTab = 'preview'; // 'preview' | 'code'
+    let previewEditEnabled = false;
+    let isGenerating = false;
+    let attachedImage = null; // { mimeType, base64, dataUrl, name }
+
+    // chatMessagesLog stores renderable messages for localStorage persistence
+    // { role: 'user'|'model', text: string, imageDataUrl?: string|null, isError?: boolean }
+    let chatMessagesLog = [];
+    // apiHistory stores Gemini API turns
+    let apiHistory = [];
+    let codeBlockRegistry = {};
+    let codeBlockCounter = 0;
+
+    const MODE_LABELS = {
+      all: 'All Work',
+      code: 'Code',
+      app: 'App Builder',
+      website: 'Website Builder'
+    };
+
+    const SYSTEM_PROMPTS = {
+      all: `You are Flashx AI, a sharp, helpful all-in-one assistant for planning, writing, analysis, and problem solving. Use clean Markdown formatting.`,
+      code: `You are Flashx AI, a senior software engineer. Write clean, well-documented, modern code with concise explanations inside fenced markdown code blocks.`,
+      app: `You are Flashx App Builder. When asked for a web app, tool, calculator, dashboard, or game, respond with a brief 1-2 line summary followed by a COMPLETE, SELF-CONTAINED, single-file HTML document inside a single \`\`\`html code block. Use Tailwind CSS CDN and vanilla JS. Never use alert() or confirm().`,
+      website: `You are Flashx Website Builder. When asked for a website or landing page, respond with a brief 1-2 line summary followed by a COMPLETE, SELF-CONTAINED, responsive multi-section single-file HTML document inside a single \`\`\`html code block. Include Tailwind CSS CDN, sticky navbar, Hero section, Features/Services, Pricing/Showcase, Testimonials, Contact/Footer. Never use alert() or confirm().`
+    };
+
+    const STARTER_CHIPS = {
+      default: [
+        { label: '✅ Todo App', prompt: 'Build a modern Todo App with categories, due dates, and localStorage persistence.', mode: 'app' },
+        { label: '🧮 Calculator App', prompt: 'Create a sleek dark-mode Calculator web app with keyboard support and history.', mode: 'app' },
+        { label: '🐍 Python Script', prompt: 'Write a clean Python script that tracks daily expenses and saves them to CSV.', mode: 'code' },
+        { label: '📄 Micro-SaaS Plan', prompt: 'Draft a concise one-page launch plan for a freelance invoice web app.', mode: 'all' }
+      ],
+      website: [
+        { label: '🚀 SaaS Landing Page', prompt: 'Build a modern dark-mode SaaS landing page for an AI workflow tool with Hero, Features, Pricing, Testimonials, FAQ, and Footer.', mode: 'website' },
+        { label: '🎨 Freelancer Portfolio', prompt: 'Create a sleek responsive Freelancer Portfolio website with project showcase, skills, testimonials, and contact form.', mode: 'website' },
+        { label: '☕ Restaurant/Cafe Site', prompt: 'Design a warm artisan Cafe & Restaurant website with hero banner, menu with prices, reviews, and location footer.', mode: 'website' },
+        { label: '💎 Crypto/Fintech Landing', prompt: 'Build a high-contrast modern Crypto & Fintech analytics landing page with stats bar, feature cards, security highlights, and newsletter CTA.', mode: 'website' }
+      ]
+    };
+
+    const WEBSITE_TEMPLATES = {
+      saas: `<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flashx Cloud — AI Workflow Automation</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased">
+  <header class="sticky top-0 z-50 bg-slate-950/85 backdrop-blur border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-2 font-extrabold text-lg text-white">
+        <span class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 to-emerald-400 inline-block"></span>
+        Flashx Cloud
+      </div>
+      <nav class="hidden md:flex items-center gap-6 text-sm text-slate-300">
+        <a href="#features" class="hover:text-white transition">Features</a>
+        <a href="#pricing" class="hover:text-white transition">Pricing</a>
+        <a href="#reviews" class="hover:text-white transition">Reviews</a>
+      </nav>
+      <a href="#pricing" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-medium text-white transition">Start Free</a>
+    </div>
+  </header>
+
+  <section class="max-w-6xl mx-auto px-6 py-20 text-center">
+    <span class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-medium mb-6">Live Preview Ready — Toggle "Edit Text: ON" above to edit any word</span>
+    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight text-white max-w-3xl mx-auto leading-tight">
+      Ship faster with AI-powered workflows
+    </h1>
+    <p class="mt-6 text-slate-400 text-lg max-w-2xl mx-auto">Automate repetitive tasks, launch responsive websites, and manage projects from one fast dark-mode workspace.</p>
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href="#pricing" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 font-semibold text-white transition">Get Started Free</a>
+      <a href="#features" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 font-semibold text-slate-200 transition">See Features</a>
+    </div>
+  </section>
+
+  <section id="features" class="max-w-6xl mx-auto px-6 py-14">
+    <div class="grid md:grid-cols-3 gap-6">
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+        <h3 class="font-semibold text-lg text-white mb-2">Instant Builds</h3>
+        <p class="text-sm text-slate-400">Turn plain prompts or screenshots into responsive single-file sites in seconds.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+        <h3 class="font-semibold text-lg text-white mb-2">Click-to-Edit</h3>
+        <p class="text-sm text-slate-400">Change any heading, button, or paragraph right inside the live preview.</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-slate-900 border border-slate-800">
+        <h3 class="font-semibold text-lg text-white mb-2">Zero Lock-In</h3>
+        <p class="text-sm text-slate-400">Export clean HTML/CSS/JS files and host them anywhere for free.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" class="max-w-5xl mx-auto px-6 py-14">
+    <h2 class="text-2xl md:text-3xl font-bold text-center mb-10">Simple Pricing</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="p-8 rounded-2xl bg-slate-900 border border-slate-800">
+        <h3 class="text-lg font-semibold text-white">Starter</h3>
+        <p class="text-3xl font-bold mt-2">$0<span class="text-sm font-normal text-slate-400">/mo</span></p>
+        <ul class="mt-6 space-y-2 text-sm text-slate-300">
+          <li>• Bring your own Gemini API key</li>
+          <li>• Unlimited local HTML exports</li>
+          <li>• Click-to-Edit live workspace</li>
+        </ul>
+        <button class="mt-6 w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-semibold">Start Free</button>
+      </div>
+      <div class="p-8 rounded-2xl bg-gradient-to-b from-indigo-950/60 to-slate-900 border border-indigo-500/40">
+        <h3 class="text-lg font-semibold text-white">Pro Studio</h3>
+        <p class="text-3xl font-bold mt-2">$19<span class="text-sm font-normal text-slate-400">/mo</span></p>
+        <ul class="mt-6 space-y-2 text-sm text-slate-300">
+          <li>• Priority templates &amp; components</li>
+          <li>• Team sharing &amp; custom domains</li>
+          <li>• Priority support</li>
+        </ul>
+        <button class="mt-6 w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-sm font-semibold text-white">Upgrade to Pro</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="reviews" class="max-w-4xl mx-auto px-6 py-12">
+    <div class="p-8 rounded-2xl bg-slate-900/70 border border-slate-800 text-center">
+      <p class="text-slate-200 italic">"Flashx helped me design and launch three client landing pages in a single afternoon."</p>
+      <p class="mt-4 text-sm font-semibold text-indigo-300">— Maya Lin, Freelance Developer</p>
+    </div>
+  </section>
+
+  <footer class="border-t border-slate-800 py-8 text-center text-xs text-slate-500">
+    © 2026 Flashx Cloud. All rights reserved.
+  </footer>
+</body>
+</html>`,
+
+      portfolio: `<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aarav Mehta — Designer &amp; Developer</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-neutral-950 text-neutral-100 font-sans antialiased">
+  <header class="max-w-5xl mx-auto px-6 h-20 flex items-center justify-between">
+    <span class="font-bold text-lg tracking-tight">aarav.dev</span>
+    <nav class="flex items-center gap-6 text-sm text-neutral-400">
+      <a href="#work" class="hover:text-white transition">Work</a>
+      <a href="#contact" class="px-4 py-2 rounded-full bg-white text-black font-medium hover:bg-neutral-200 transition">Hire Me</a>
+    </nav>
+  </header>
+  <section class="max-w-5xl mx-auto px-6 py-20">
+    <p class="text-emerald-400 text-sm font-medium mb-3">Available for freelance projects</p>
+    <h1 class="text-4xl md:text-6xl font-bold tracking-tight leading-tight max-w-3xl">Designing &amp; building fast digital products that convert.</h1>
+    <p class="mt-5 text-neutral-400 text-lg max-w-xl">Independent UI/UX designer and frontend engineer helping startups ship polished web apps and landing pages.</p>
+  </section>
+  <section id="work" class="max-w-5xl mx-auto px-6 py-12">
+    <h2 class="text-xl font-semibold mb-6">Selected Work</h2>
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="p-6 rounded-2xl bg-neutral-900 border border-neutral-800">
+        <div class="h-40 rounded-xl bg-gradient-to-br from-indigo-500/30 to-purple-500/20 mb-4 flex items-center justify-center text-sm text-indigo-200">FinTrack Dashboard</div>
+        <h3 class="font-semibold text-lg">FinTrack Analytics</h3>
+        <p class="text-sm text-neutral-400 mt-1">Web App · Design System · Tailwind CSS</p>
+      </div>
+      <div class="p-6 rounded-2xl bg-neutral-900 border border-neutral-800">
+        <div class="h-40 rounded-xl bg-gradient-to-br from-emerald-500/30 to-teal-500/20 mb-4 flex items-center justify-center text-sm text-emerald-200">Roast &amp; Brew Site</div>
+        <h3 class="font-semibold text-lg">Roast &amp; Brew Roasters</h3>
+        <p class="text-sm text-neutral-400 mt-1">Landing Page · Responsive UI</p>
+      </div>
+    </div>
+  </section>
+  <footer id="contact" class="max-w-5xl mx-auto px-6 py-16 border-t border-neutral-800 text-center text-sm text-neutral-400">
+    Say hello at <span class="text-white font-medium">hello@aarav.dev</span>
+  </footer>
+</body>
+</html>`,
+
+      cafe: `<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amber &amp; Bean — Artisan Cafe</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+</head>
+<body class="bg-amber-50 text-stone-900 font-sans antialiased">
+  <header class="sticky top-0 z-50 bg-amber-50/90 backdrop-blur border-b border-amber-200/80">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <span class="font-serif font-bold text-xl text-stone-900">Amber &amp; Bean</span>
+      <a href="#menu" class="px-4 py-2 rounded-full bg-stone-900 text-amber-50 text-xs font-semibold hover:bg-stone-800 transition">View Menu</a>
+    </div>
+  </header>
+  <section class="max-w-6xl mx-auto px-6 py-20 text-center">
+    <p class="text-amber-700 font-semibold text-xs uppercase tracking-widest mb-3">Small-Batch Roastery &amp; Bakery</p>
+    <h1 class="text-4xl md:text-6xl font-serif font-bold text-stone-900 max-w-3xl mx-auto leading-tight">Crafted coffee &amp; warm sourdough, served daily.</h1>
+    <p class="mt-5 text-stone-600 max-w-xl mx-auto">Single-origin pour-overs, signature espresso blends, and fresh pastries baked every morning.</p>
+  </section>
+  <section id="menu" class="max-w-4xl mx-auto px-6 pb-16 grid sm:grid-cols-2 gap-4">
+    <div class="p-5 rounded-2xl bg-white border border-amber-200/70 flex justify-between">
+      <div><h3 class="font-semibold">Honey Oat Latte</h3><p class="text-xs text-stone-500 mt-1">Double espresso &amp; wildflower honey</p></div>
+      <span class="font-semibold text-amber-800 text-sm">₹240</span>
+    </div>
+    <div class="p-5 rounded-2xl bg-white border border-amber-200/70 flex justify-between">
+      <div><h3 class="font-semibold">Cold Brew Tonic</h3><p class="text-xs text-stone-500 mt-1">18-hour cold brew with citrus tonic</p></div>
+      <span class="font-semibold text-amber-800 text-sm">₹260</span>
+    </div>
+  </section>
+  <footer class="bg-stone-900 text-amber-50 py-8 text-center text-xs text-stone-400">
+    Open Daily · 7:30 AM – 10:00 PM · 42 Park Avenue
+  </footer>
+</body>
+</html>`
+    };
+
+    // ============================================================
+    // 2. MARKED.JS SETUP
+    // ============================================================
+    const renderer = new marked.Renderer();
+    renderer.code = function(tokenOrCode, langArg) {
+      let code = '';
+      let lang = '';
+      if (typeof tokenOrCode === 'object' && tokenOrCode !== null) {
+        code = tokenOrCode.text || '';
+        lang = (tokenOrCode.lang || 'text').toLowerCase();
+      } else {
+        code = tokenOrCode || '';
+        lang = (langArg || 'text').toLowerCase();
+      }
+
+      const id = `cb_${++codeBlockCounter}`;
+      codeBlockRegistry[id] = { code, lang };
+
+      let highlighted = escapeHtml(code);
+      try {
+        highlighted = (lang && hljs.getLanguage(lang))
+          ? hljs.highlight(code, { language: lang }).value
+          : hljs.highlightAuto(code).value;
+      } catch (e) {
+        highlighted = escapeHtml(code);
+      }
+
+      const isHtml = lang === 'html' || lang === 'htm' || code.trim().toLowerCase().startsWith('<!doctype html') || code.includes('<html');
+      const previewBtn = isHtml
+        ? `<button onclick="sendBlockToPreview('${id}')" class="px-2 py-0.5 rounded-md bg-emerald-600/20 hover:bg-emerald-600/35 text-emerald-300 border border-emerald-500/30 text-[11px] font-sans font-medium transition">Send to Preview</button>`
+        : '';
+
+      return `
+        <div class="code-block-wrapper">
+          <div class="code-block-header">
+            <span class="uppercase tracking-wider text-slate-400 font-semibold">${escapeHtml(lang || 'code')}</span>
+            <div class="flex items-center gap-1.5">
+              ${previewBtn}
+              <button onclick="copyCodeBlock('${id}', this)" class="px-2 py-0.5 rounded-md bg-studio-bg hover:bg-studio-hover text-slate-300 border border-studio-border text-[11px] font-sans font-medium transition">Copy</button>
+            </div>
+          </div>
+          <pre><code class="hljs language-${escapeHtml(lang)}">${highlighted}</code></pre>
+        </div>
+      `;
+    };
+    marked.setOptions({ renderer, breaks: true, gfm: true });
+
+    // ============================================================
+    // 3. UTILITIES
+    // ============================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const colors = {
+        info: 'bg-studio-panel border-indigo-500/40 text-indigo-200',
+        success: 'bg-studio-panel border-emerald-500/40 text-emerald-300',
+        error: 'bg-studio-panel border-rose-500/40 text-rose-300'
+      };
+      const el = document.createElement('div');
+      el.className = `px-3.5 py-2 rounded-xl border text-xs font-medium shadow-xl backdrop-blur ${colors[type] || colors.info} transition-all duration-300 opacity-0 translate-y-2`;
+      el.textContent = message;
+      container.appendChild(el);
+      requestAnimationFrame(() => el.classList.remove('opacity-0', 'translate-y-2'));
+      setTimeout(() => {
+        el.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => el.remove(), 300);
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        return true;
+      } catch (e) {
+        return false;
+      } finally {
+        document.body.removeChild(ta);
+      }
+    }
+
+    function copyCodeBlock(id, btn) {
+      const item = codeBlockRegistry[id];
+      if (!item) return;
+      if (copyTextToClipboard(item.code)) {
+        const orig = btn.textContent;
+        btn.textContent = 'Copied!';
+        setTimeout(() => { btn.textContent = orig; }, 1400);
+        showToast('Code copied', 'success');
+      }
+    }
+
+    // ============================================================
+    // 4. API KEY & MODEL SETTINGS (localStorage)
+    // ============================================================
+    function getSavedApiKey() {
+      return (localStorage.getItem(STORAGE_KEY_API) || '').trim();
+    }
+
+    function getSavedModel() {
+      return localStorage.getItem(STORAGE_KEY_MODEL) || 'gemini-3.8-flash';
+    }
+
+    function updateApiKeyUI() {
+      const hasKey = getSavedApiKey().length > 0;
+      const dot = document.getElementById('apiKeyStatusDot');
+      const modelHint = document.getElementById('activeModelHint');
+      if (dot) {
+        dot.className = `w-2 h-2 rounded-full ${hasKey ? 'bg-emerald-400' : 'bg-amber-400'}`;
+      }
+      if (modelHint) {
+        modelHint.textContent = `Model: ${getSavedModel()}`;
+      }
+    }
+
+    function openApiKeyModal() {
+      document.getElementById('apiKeyInput').value = getSavedApiKey();
+      document.getElementById('modelSelect').value = getSavedModel();
+      document.getElementById('apiKeyModal').classList.remove('hidden');
+    }
+
+    function closeApiKeyModal() {
+      document.getElementById('apiKeyModal').classList.add('hidden');
+    }
+
+    function saveApiKeySettings() {
+      const key = document.getElementById('apiKeyInput').value.trim();
+      const model = document.getElementById('modelSelect').value;
+      if (key) {
+        localStorage.setItem(STORAGE_KEY_API, key);
+      } else {
+        localStorage.removeItem(STORAGE_KEY_API);
+      }
+      localStorage.setItem(STORAGE_KEY_MODEL, model);
+      updateApiKeyUI();
+      closeApiKeyModal();
+      showToast(key ? 'API key & model saved' : `Model set to ${model}`, 'success');
+    }
+
+    function clearApiKey() {
+      localStorage.removeItem(STORAGE_KEY_API);
+      document.getElementById('apiKeyInput').value = '';
+      updateApiKeyUI();
+      showToast('API key cleared from browser', 'info');
+    }
+
+    // ============================================================
+    // 5. CLICK-TO-EDIT LIVE PREVIEW
+    // ============================================================
+    function updateEditButtonUI() {
+      const btn = document.getElementById('toggleEditBtn');
+      const label = document.getElementById('toggleEditLabel');
+      const banner = document.getElementById('editModeBanner');
+      if (!btn || !label || !banner) return;
+
+      if (previewEditEnabled) {
+        label.textContent = 'Edit Text: ON';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-400 text-white text-xs font-semibold flex items-center gap-1.5 transition glow-emerald';
+        banner.classList.remove('hidden');
+      } else {
+        label.textContent = 'Edit Text: OFF';
+        btn.className = 'px-2.5 py-1.5 rounded-xl bg-studio-bg hover:bg-studio-hover border border-studio-border text-slate-200 text-xs font-medium flex items-center gap-1.5 transition';
+        banner.classList.add('hidden');
+      }
+    }
+
+    function applyDesignModeToIframe() {
+      const iframe = document.getElementById('previewIframe');
+      try {
+        const doc = iframe?.contentDocument || iframe?.contentWindow?.document;
+        if (!doc || !doc.body) return;
+        doc.designMode = previewEditEnabled ? 'on' : 'off';
+        doc.body.removeEventListener('input', syncPreviewToCode);
+        if (previewEditEnabled) {
+          doc.body.addEventListener('input', syncPreviewToCode);
+        }
+      } catch (e) {}
+    }
+
+    function togglePreviewEdit() {
+      previewEditEnabled = !previewEditEnabled;
+      updateEditButtonUI();
+      if (previewEditEnabled && workspaceTab !== 'preview') {
+        switchWorkspaceTab('preview');
+      }
+      applyDesignModeToIframe();
+      if (!previewEditEnabled) {
+        syncPreviewToCode();
+        showToast('Edits synced to Code View', 'info');
+      } else {
+        showToast('Click any text in the preview to edit', 'success');
+      }
+    }
+
+    function syncPreviewToCode() {
+      const iframe = document.getElementById('previewIframe');
+      const editor = document.getElementById('codeEditor');
+      try {
+        const doc = iframe?.contentDocument || iframe?.contentWindow?.document;
+        if (!doc || !doc.documentElement || !editor) return;
+        const wasOn = doc.designMode === 'on';
+        if (wasOn) doc.designMode = 'off';
+        editor.value = '<!DOCTYPE html>\n' + doc.documentElement.outerHTML;
+        if (wasOn) doc.designMode = 'on';
+        updateCodeStats();
+      } catch (e) {}
+    }
+
+    document.getElementById('previewIframe').addEventListener('load', () => {
+      if (previewEditEnabled) applyDesignModeToIframe();
+    });
+
+    // ============================================================
+    // 6. MODE, VIEWPORT & WORKSPACE TABS
+    // ============================================================
+    function getExportFileName() {
+      return currentMode === 'website' ? 'website.html' : 'app.html';
+    }
+
+    function updateDownloadLabels() {
+      const file = getExportFileName();
+      document.getElementById('downloadLabel').textContent = file;
+      document.getElementById('codeFileName').textContent = `${file} (Editable)`;
+      document.getElementById('fullscreenTitle').textContent = `Flashx Fullscreen Preview — ${file}`;
+    }
+
+    function renderStarterChips() {
+      const chips = currentMode === 'website' ? STARTER_CHIPS.website : STARTER_CHIPS.default;
+      document.getElementById('starterChips').innerHTML = chips.map(chip => `
+        <button onclick='useStarter(${JSON.stringify(chip.prompt)}, "${chip.mode}")' class="shrink-0 text-[11px] px-2.5 py-1 rounded-lg bg-studio-card hover:bg-studio-hover border border-studio-border text-slate-300 hover:text-white transition">
+          ${escapeHtml(chip.label)}
+        </button>
+      `).join('');
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+
+      // Desktop header pills
+      document.querySelectorAll('.mode-pill').forEach(btn => {
+        const m = btn.dataset.mode;
+        btn.textContent = MODE_LABELS[m];
+        const active = m === mode;
+        btn.className = `mode-pill shrink-0 px-3 py-1 rounded-lg text-xs font-medium border transition ${
+          active
+            ? m === 'website'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+              : m === 'app'
+              ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
+              : m === 'code'
+              ? 'bg-sky-600/20 text-sky-300 border-sky-500/40'
+              : 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
+            : 'bg-transparent text-slate-400 border-transparent hover:text-white'
+        }`;
+      });
+
+      // Mobile/tablet pills
+      document.querySelectorAll('.mode-pill-sm').forEach(btn => {
+        const m = btn.dataset.modeSm;
+        const active = m === mode;
+        btn.className = `mode-pill-sm shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium border transition ${
+          active
+            ? m === 'website'
+              ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+              : m === 'app'
+              ? 'bg-emerald-600/20 text-emerald-300 border-emerald-500/40'
+              : m === 'code'
+              ? 'bg-sky-600/20 text-sky-300 border-sky-500/40'
+              : 'bg-indigo-600/20 text-indigo-300 border-indigo-500/40'
+            : 'bg-studio-bg text-slate-400 border-studio-border hover:text-white'
+        }`;
+      });
+
+      document.getElementById('modeHint').textContent = `Mode: ${MODE_LABELS[mode]}`;
+      renderStarterChips();
+      updateDownloadLabels();
+    }
+
+    function setViewport(vp) {
+      const iframe = document.getElementById('previewIframe');
+      const stage = document.getElementById('previewStage');
+      document.querySelectorAll('.vp-btn').forEach(btn => {
+        const active = btn.dataset.vp === vp;
+        btn.className = `vp-btn p-1.5 rounded-lg border transition ${
+          active ? 'bg-studio-panel text-white border-studio-border' : 'text-slate-400 hover:text-white border-transparent'
+        }`;
+      });
+      if (vp === 'desktop') {
+        stage.classList.remove('p-4');
+        iframe.style.width = '100%';
+        iframe.classList.remove('rounded-xl', 'shadow-2xl', 'border', 'border-studio-border');
+      } else if (vp === 'tablet') {
+        stage.classList.add('p-4');
+        iframe.style.width = '768px';
+        iframe.style.maxWidth = '100%';
+        iframe.classList.add('rounded-xl', 'shadow-2xl', 'border', 'border-studio-border');
+      } else {
+        stage.classList.add('p-4');
+        iframe.style.width = '375px';
+        iframe.style.maxWidth = '100%';
+        iframe.classList.add('rounded-xl', 'shadow-2xl', 'border', 'border-studio-border');
+      }
+    }
+
+    function handleTemplateSelect(key) {
+      if (!key || !WEBSITE_TEMPLATES[key]) return;
+      loadCodeIntoWorkspace(WEBSITE_TEMPLATES[key], true);
+      showToast(`Loaded "${key}" template`, 'success');
+      document.getElementById('templateSelect').value = '';
+    }
+
+    function switchWorkspaceTab(tab) {
+      workspaceTab = tab;
+      const tabPreview = document.getElementById('tabPreview');
+      const tabCode = document.getElementById('tabCode');
+      const previewStage = document.getElementById('previewStage');
+      const codeContainer = document.getElementById('codeViewContainer');
+
+      if (tab === 'preview') {
+        tabPreview.className = 'px-3 py-1 rounded-lg bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1.5 transition';
+        tabCode.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent flex items-center gap-1.5 transition';
+        codeContainer.classList.add('hidden');
+        previewStage.classList.remove('hidden');
+      } else {
+        if (previewEditEnabled) syncPreviewToCode();
+        tabCode.className = 'px-3 py-1 rounded-lg bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 flex items-center gap-1.5 transition';
+        tabPreview.className = 'px-3 py-1 rounded-lg text-slate-400 hover:text-white border border-transparent flex items-center gap-1.5 transition';
+        previewStage.classList.add('hidden');
+        codeContainer.classList.remove('hidden');
+      }
+    }
+
+    function switchMobileTab(tab) {
+      const leftPanel = document.getElementById('leftPanel');
+      const rightPanel = document.getElementById('rightPanel');
+
+      ['mobTabChat', 'mobTabCode', 'mobTabPreview'].forEach(id => {
+        document.getElementById(id).className = 'px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition';
+      });
+
+      if (tab === 'chat') {
+        document.getElementById('mobTabChat').className = 'px-2.5 py-1 rounded-lg bg-indigo-600 text-white transition';
+        leftPanel.classList.remove('hidden');
+        leftPanel.classList.add('flex');
+        rightPanel.classList.add('hidden');
+        rightPanel.classList.remove('flex');
+      } else {
+        document.getElementById(tab === 'code' ? 'mobTabCode' : 'mobTabPreview').className =
+          `px-2.5 py-1 rounded-lg ${tab === 'preview' ? 'bg-emerald-600' : 'bg-indigo-600'} text-white transition`;
+        leftPanel.classList.add('hidden');
+        leftPanel.classList.remove('flex');
+        rightPanel.classList.remove('hidden');
+        rightPanel.classList.add('flex');
+        switchWorkspaceTab(tab);
+      }
+    }
+
+    function updateCodeStats() {
+      const val = document.getElementById('codeEditor').value;
+      const lines = val ? val.split('\n').length : 0;
+      document.getElementById('codeStats').textContent = `${lines} lines · ${val.length} chars`;
+    }
+
+    function sendBlockToPreview(id) {
+      const item = codeBlockRegistry[id];
+      if (!item) return;
+      loadCodeIntoWorkspace(item.code, true);
+    }
+
+    function loadCodeIntoWorkspace(code, switchToLive = true) {
+      document.getElementById('codeEditor').value = code;
+      updateCodeStats();
+      runPreview();
+      if (switchToLive) {
+        switchWorkspaceTab('preview');
+        if (window.innerWidth < 1024) switchMobileTab('preview');
+      }
+    }
+
+    function runPreview() {
+      const code = document.getElementById('codeEditor').value;
+      document.getElementById('previewIframe').srcdoc = code;
+    }
+
+    function copyWorkspaceCode() {
+      if (previewEditEnabled) syncPreviewToCode();
+      const code = document.getElementById('codeEditor').value;
+      if (copyTextToClipboard(code)) showToast('Code copied to clipboard', 'success');
+    }
+
+    function downloadAppHtml() {
+      if (previewEditEnabled) syncPreviewToCode();
+      const code = document.getElementById('codeEditor').value;
+      if (!code.trim()) {
+        showToast('Nothing to download yet', 'info');
+        return;
+      }
+      const fileName = getExportFileName();
+      const blob = new Blob([code], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Downloaded ${fileName}`, 'success');
+    }
+
+    function openFullscreenPreview() {
+      if (previewEditEnabled) syncPreviewToCode();
+      document.getElementById('fullscreenIframe').srcdoc = document.getElementById('codeEditor').value;
+      document.getElementById('fullscreenModal').classList.remove('hidden');
+    }
+
+    function closeFullscreenPreview() {
+      document.getElementById('fullscreenModal').classList.add('hidden');
+      document.getElementById('fullscreenIframe').srcdoc = '';
+    }
+
+    // ============================================================
+    // 7. PHOTO UPLOAD & LIGHTBOX
+    // ============================================================
+    function handlePhotoSelected(event) {
+      const file = event.target.files?.[0];
+      if (file) loadImageFile(file);
+    }
+
+    function loadImageFile(file) {
+      if (!file.type || !file.type.startsWith('image/')) {
+        showToast('Please select a valid image', 'error');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target.result;
+        attachedImage = {
+          mimeType: file.type,
+          base64: dataUrl.split(',')[1],
+          dataUrl,
+          name: file.name || 'screenshot.png'
+        };
+        document.getElementById('imagePreviewThumb').src = dataUrl;
+        document.getElementById('imagePreviewName').textContent = attachedImage.name;
+        const bar = document.getElementById('imagePreviewBar');
+        bar.classList.remove('hidden');
+        bar.classList.add('flex');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearSelectedImage() {
+      attachedImage = null;
+      document.getElementById('photoInput').value = '';
+      const bar = document.getElementById('imagePreviewBar');
+      bar.classList.add('hidden');
+      bar.classList.remove('flex');
+    }
+
+    function openImageLightbox(src) {
+      document.getElementById('lightboxImage').src = src;
+      document.getElementById('imageLightboxModal').classList.remove('hidden');
+    }
+
+    function closeImageLightbox() {
+      document.getElementById('imageLightboxModal').classList.add('hidden');
+      document.getElementById('lightboxImage').src = '';
+    }
+
+    // ============================================================
+    // 8. CHAT PERSISTENCE (localStorage) & RENDERING
+    // ============================================================
+    function saveChatHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY_HISTORY, JSON.stringify(chatMessagesLog));
+      } catch (e) {
+        // Handle localStorage quota if large images were stored
+      }
+    }
+
+    function loadChatHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_HISTORY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed) || parsed.length === 0) return;
+
+        chatMessagesLog = parsed;
+        const container = document.getElementById('chatMessages');
+        container.innerHTML = '';
+        parsed.forEach(msg => {
+          appendMessageElement(msg.role, msg.text, !!msg.isError, msg.imageDataUrl || null);
+          if (!msg.isError && msg.text) {
+            apiHistory.push({
+              role: msg.role === 'user' ? 'user' : 'model',
+              parts: [{ text: msg.text }]
+            });
+          }
+        });
+      } catch (e) {
+        chatMessagesLog = [];
+      }
+    }
+
+    function renderWelcomeMessage() {
+      document.getElementById('chatMessages').innerHTML = `
+        <div class="rounded-2xl border border-studio-border bg-studio-panel/70 p-4 sm:p-5">
+          <h2 class="text-sm font-bold text-white mb-1.5">Welcome to Flashx AI Studio</h2>
+          <p class="text-xs sm:text-sm text-slate-400 leading-relaxed mb-3">
+            A dark-mode SaaS template is pre-loaded on the right so you can test <span class="text-emerald-400 font-medium">✏️ Edit Text</span> immediately.
+          </p>
+          <p class="text-xs text-slate-300 bg-studio-bg border border-studio-border rounded-xl p-2.5">
+            🔑 Click <strong>API Key</strong> in the top bar to paste your free Gemini API key — stored securely in your browser only.
+          </p>
+        </div>
+      `;
+    }
+
+    function appendMessageElement(role, content, isError = false, imageDataUrl = null) {
+      const container = document.getElementById('chatMessages');
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex justify-end';
+        const imgHtml = imageDataUrl
+          ? `<img src="${imageDataUrl}" alt="Attached photo" onclick="openImageLightbox(this.src)" class="max-h-52 w-auto rounded-xl border border-indigo-400/30 object-cover cursor-zoom-in ${content ? 'mb-2' : ''}" />`
+          : '';
+        const txtHtml = content ? `<div class="whitespace-pre-wrap">${escapeHtml(content)}</div>` : '';
+        wrapper.innerHTML = `
+          <div class="max-w-[88%] rounded-2xl rounded-br-sm bg-indigo-600/90 text-white px-3.5 py-2.5 text-sm leading-relaxed shadow-md">
+            ${imgHtml}
+            ${txtHtml}
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex justify-start';
+        const cls = isError
+          ? 'bg-rose-950/40 border-rose-500/40 text-rose-200'
+          : 'bg-studio-panel border-studio-border text-slate-200';
+        wrapper.innerHTML = `
+          <div class="max-w-[96%] w-full rounded-2xl rounded-bl-sm border ${cls} px-3.5 py-3 shadow-sm">
+            <div class="flex items-center gap-1.5 mb-1.5 text-[11px] font-medium text-slate-400">
+              <span class="w-1.5 h-1.5 rounded-full ${isError ? 'bg-rose-400' : 'bg-emerald-400'}"></span>
+              Flashx AI
+            </div>
+            <div class="markdown-body">${isError ? escapeHtml(content) : marked.parse(content)}</div>
+          </div>
+        `;
+      }
+      container.appendChild(wrapper);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendMessage(role, content, isError = false, imageDataUrl = null) {
+      chatMessagesLog.push({ role, text: content, isError, imageDataUrl });
+      saveChatHistory();
+      appendMessageElement(role, content, isError, imageDataUrl);
+    }
+
+    function appendLoadingBubble() {
+      const container = document.getElementById('chatMessages');
+      const el = document.createElement('div');
+      el.id = 'loadingBubble';
+      el.className = 'flex justify-start';
+      el.innerHTML = `
+        <div class="rounded-2xl rounded-bl-sm border border-studio-border bg-studio-panel px-4 py-3 flex items-center gap-3">
+          <div class="dot-pulse"><span></span><span></span><span></span></div>
+          <span class="text-xs text-slate-400">Flashx is thinking...</span>
+        </div>
+      `;
+      container.appendChild(el);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function removeLoadingBubble() {
+      document.getElementById('loadingBubble')?.remove();
+    }
+
+    function clearChat() {
+      chatMessagesLog = [];
+      apiHistory = [];
+      codeBlockRegistry = {};
+      codeBlockCounter = 0;
+      localStorage.removeItem(STORAGE_KEY_HISTORY);
+      renderWelcomeMessage();
+      showToast('Chat history cleared', 'info');
+    }
+
+    function useStarter(promptText, targetMode) {
+      if (targetMode) setMode(targetMode);
+      const input = document.getElementById('promptInput');
+      input.value = promptText;
+      autoResizeInput();
+      input.focus();
+      handleSend();
+    }
+
+    // ============================================================
+    // 9. GEMINI REST API CALL
+    // ============================================================
+    function extractFirstHtmlBlock(markdownText) {
+      const match = markdownText.match(/```(?:html|htm)\s*\n([\s\S]*?)```/i);
+      return match && match[1] ? match[1].trim() : null;
+    }
+
+    async function handleSend() {
+      if (isGenerating) return;
+      const input = document.getElementById('promptInput');
+      const prompt = input.value.trim();
+      const imageToSend = attachedImage ? { ...attachedImage } : null;
+      if (!prompt && !imageToSend) return;
+
+      const apiKey = getSavedApiKey();
+      if (!apiKey) {
+        showToast('Please add your Gemini API key first', 'info');
+        openApiKeyModal();
+        return;
+      }
+
+      isGenerating = true;
+      document.getElementById('sendBtn').disabled = true;
+      input.value = '';
+      autoResizeInput();
+      clearSelectedImage();
+
+      appendMessage('user', prompt, false, imageToSend ? imageToSend.dataUrl : null);
+
+      const userParts = [];
+      userParts.push({ text: prompt || 'Analyze this image and help me with it.' });
+      if (imageToSend) {
+        userParts.push({
+          inline_data: {
+            mime_type: imageToSend.mimeType,
+            data: imageToSend.base64
+          }
+        });
+      }
+
+      apiHistory.push({ role: 'user', parts: userParts });
+      appendLoadingBubble();
+
+      const model = getSavedModel();
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: apiHistory,
+            systemInstruction: {
+              parts: [{ text: SYSTEM_PROMPTS[currentMode] }]
+            }
+          })
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => '');
+          throw new Error(`HTTP ${res.status}${errText ? ': ' + errText.slice(0, 180) : ''}`);
+        }
+
+        const data = await res.json();
+        const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+        if (!reply) throw new Error('Empty response returned from Gemini API.');
+
+        removeLoadingBubble();
+        apiHistory.push({ role: 'model', parts: [{ text: reply }] });
+        appendMessage('model', reply);
+
+        const extractedHtml = extractFirstHtmlBlock(reply);
+        if (extractedHtml && (currentMode === 'app' || currentMode === 'website')) {
+          loadCodeIntoWorkspace(extractedHtml, true);
+          showToast('Loaded into Live Preview!', 'success');
+        }
+      } catch (err) {
+        removeLoadingBubble();
+        apiHistory.pop();
+        appendMessage('model', `Request failed: ${err.message}`, true);
+        showToast('API Error — check your key or limit', 'error');
+      } finally {
+        isGenerating = false;
+        document.getElementById('sendBtn').disabled = false;
+      }
+    }
+
+    // ============================================================
+    // 10. LISTENERS & INIT
+    // ============================================================
+    function autoResizeInput() {
+      const el = document.getElementById('promptInput');
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 144) + 'px';
+    }
+
+    document.getElementById('promptInput').addEventListener('input', autoResizeInput);
+    document.getElementById('promptInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleSend();
+      }
+    });
+    document.getElementById('promptInput').addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type && item.type.startsWith('image/')) {
+          const file = item.getAsFile();
+          if (file) {
+            e.preventDefault();
+            loadImageFile(file);
+            break;
+          }
+        }
+      }
+    });
+    document.getElementById('codeEditor').addEventListener('input', updateCodeStats);
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderWelcomeMessage();
+      loadChatHistory();
+      setMode('website');
+      updateApiKeyUI();
+      loadCodeIntoWorkspace(WEBSITE_TEMPLATES.saas, false);
+      switchWorkspaceTab('preview');
+      updateEditButtonUI();
+    });
+  </script>
+</body>
+</html>
+```
